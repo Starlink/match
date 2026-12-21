@@ -193,9 +193,6 @@
     * the following are "private" functions, used internally only. 
     */
 
-   /* this typedef is used several sorting routines */
-typedef int (*PFI)();
-
 	/* 
 	 * use this structure to create an auxiliary array of stars
 	 *    sorted by one of its coordinates, so that we can quickly
@@ -230,22 +227,22 @@ static void print_triangle_array(s_triangle *t_array, int numtriangles,
 static s_triangle *stars_to_triangles(s_star *star_array, int numstars, 
                                       int nbright, int *numtriangles);
 static void sort_star_by_mag(s_star *array, int num);
-static int compare_star_by_mag(s_star *star1, s_star *star2);
+static int compare_star_by_mag(const void *p1, const void *p2);
 static void sort_star_by_x(s_star *array, int num);
-static int compare_star_by_x(s_star *star1, s_star *star2);
+static int compare_star_by_x(const void *p1, const void *p2);
 static void sort_star_by_match_id(s_star *array, int num);
-static int compare_star_by_match_id(s_star *star1, s_star *star2);
+static int compare_star_by_match_id(const void *p1, const void *p2);
 static void sort_star_coord_by_x(s_star_coord *array, int num);
-static int compare_star_coord_by_x(s_star_coord *sc1, s_star_coord *sc2);
+static int compare_star_coord_by_x(const void *p1, const void *p2);
 static int fill_triangle_array(s_star *star_array, int numstars,
                                double **dist_matrix,
                                int numtriangles, s_triangle *t_array);
 static void sort_triangle_array(s_triangle *array, int num);
 static void sort_triangle_by_yt(s_triangle *array, int num);
 static void sort_triangle_by_D(s_triangle *array, int num);
-static int compare_triangle(s_triangle *triangle1, s_triangle *triangle2);
-static int compare_triangle_by_yt(s_triangle *triangle1, s_triangle *triangle2);
-static int compare_triangle_by_D(s_triangle *triangle1, s_triangle *triangle2);
+static int compare_triangle(const void *p1, const void *p2);
+static int compare_triangle_by_yt(const void *p1, const void *p2);
+static int compare_triangle_by_D(const void *p1, const void *p2);
 static int find_ba_triangle(s_triangle *array, int num, double ba0);
 static int find_yt_triangle(s_triangle *array, int num, double yt0);
 static int find_star_coord_by_x(s_star_coord *array, int num, double x0);
@@ -307,7 +304,7 @@ static int iter_trans(int nbright, s_star *star_array_A, int num_stars_A,
                                    int recalc_flag,
 				   int max_iter, double halt_sigma,
                                    TRANS *trans);
-static int compare_double(double *f1, double *f2);
+static int compare_double(const void *p1, const void *p2);
 static double find_percentile(double *array, int num, double perc);
 static int calc_trans_coords(s_star *star, TRANS *trans, 
                               double *newx, double *newy);
@@ -2200,7 +2197,7 @@ sort_star_by_mag
 {
    int i;
 
-   qsort((char *) array, num, sizeof(s_star), (PFI) compare_star_by_mag);
+   qsort((char *) array, num, sizeof(s_star), compare_star_by_mag);
 
    /* now set the "index" field for each star */
    for (i = 0; i < num; i++) {
@@ -2228,10 +2225,13 @@ sort_star_by_mag
 static int
 compare_star_by_mag
    (
-   s_star *star1,             /* I: compare "mag" field of THIS star ... */
-   s_star *star2              /* I:  ... with THIS star  */
+   const void *pstar1,             /* I: compare "mag" field of THIS star ... */
+   const void *pstar2              /* I:  ... with THIS star  */
    )
 {
+   const s_star *star1 = pstar1;
+   const s_star *star2 = pstar2;
+
    shAssert((star1 != NULL) && (star2 != NULL));
 
    if (star1->mag > star2->mag) {
@@ -2271,7 +2271,7 @@ sort_star_by_x
    int num                    /* I: number of stars in the array */
    )
 {
-   qsort((char *) array, num, sizeof(s_star), (PFI) compare_star_by_x);
+   qsort((char *) array, num, sizeof(s_star), compare_star_by_x);
 }
 
 /************************************************************************
@@ -2294,10 +2294,13 @@ sort_star_by_x
 static int
 compare_star_by_x
    (
-   s_star *star1,             /* I: compare "x" field of THIS star ... */
-   s_star *star2              /* I:  ... with THIS star  */
+   const void *pstar1,             /* I: compare "x" field of THIS star ... */
+   const void *pstar2              /* I:  ... with THIS star  */
    )
 {
+   const s_star *star1 = pstar1;
+   const s_star *star2 = pstar2;
+
    shAssert((star1 != NULL) && (star2 != NULL));
 
    if (star1->x > star2->x) {
@@ -2336,7 +2339,7 @@ sort_star_by_match_id
    int num                    /* I: number of stars in the array */
    )
 {
-   qsort((char *) array, num, sizeof(s_star), (PFI) compare_star_by_match_id);
+   qsort((char *) array, num, sizeof(s_star), compare_star_by_match_id);
 }
 
 /************************************************************************
@@ -2359,10 +2362,13 @@ sort_star_by_match_id
 static int
 compare_star_by_match_id
    (
-   s_star *star1,             /* I: compare "match_id" field of THIS star ... */
-   s_star *star2              /* I:  ... with THIS star  */
+   const void *pstar1,             /* I: compare "match_id" field of THIS star ... */
+   const void *pstar2              /* I:  ... with THIS star  */
    )
 {
+   const s_star *star1 = pstar1;
+   const s_star *star2 = pstar2;
+
    shAssert((star1 != NULL) && (star2 != NULL));
 
    if (star1->match_id > star2->match_id) {
@@ -2455,7 +2461,7 @@ sort_triangle_array
    int num                    /* I: number of triangles in the array */
    )
 {
-   qsort((char *) array, num, sizeof(s_triangle), (PFI) compare_triangle);
+   qsort((char *) array, num, sizeof(s_triangle), compare_triangle);
 }
 
 
@@ -2479,10 +2485,13 @@ sort_triangle_array
 static int
 compare_triangle
    (
-   s_triangle *triangle1,     /* I: compare "ba" field of THIS triangle ... */
-   s_triangle *triangle2      /* I:  ... with THIS triangle  */
+   const void *ptriangle1,     /* I: compare "ba" field of THIS triangle ... */
+   const void *ptriangle2      /* I:  ... with THIS triangle  */
    )
 {
+   const s_triangle *triangle1 = ptriangle1;
+   const s_triangle *triangle2 = ptriangle2;
+
    shAssert((triangle1 != NULL) && (triangle2 != NULL));
 
    if (triangle1->ba > triangle2->ba) {
@@ -3626,7 +3635,7 @@ iter_trans
       /*
        * sort the array of square-of-distances
        */
-      qsort((char *) dist2_sorted, nr, sizeof(double), (PFI) compare_double);
+      qsort((char *) dist2_sorted, nr, sizeof(double), compare_double);
 
 
       /*
@@ -3862,10 +3871,13 @@ iter_trans
 static int
 compare_double
    (
-   double *f1,                 /* I: compare size of FIRST double value */
-   double *f2                  /* I:  ... with SECOND double value  */
+   const void *pf1,                 /* I: compare size of FIRST double value */
+   const void *pf2                  /* I:  ... with SECOND double value  */
    )
 {
+   const double *f1 = pf1;
+   const double *f2 = pf2;
+
    shAssert((f1 != NULL) && (f2 != NULL));
 
    if (*f1 > *f2) {
@@ -6722,9 +6734,9 @@ atFindMedtf
 	/*
 	 * Step 3: calculate the median distances 
 	 */
-   qsort((char *) dx, nstar, sizeof(double), (PFI) compare_double);
+   qsort((char *) dx, nstar, sizeof(double), compare_double);
    Dx_med = find_percentile(dx, nstar, (double) 0.50);
-   qsort((char *) dy, nstar, sizeof(double), (PFI) compare_double);
+   qsort((char *) dy, nstar, sizeof(double), compare_double);
    Dy_med = find_percentile(dy, nstar, (double) 0.50);
 
 	/*
@@ -6786,10 +6798,10 @@ atFindMedtf
 			Dy_rms = sqrt(Dy_sum2/num_within_clip - Dy_ave*Dy_ave);
 
    		qsort((char *) dxclip, num_within_clip, sizeof(double), 
-							(PFI) compare_double);
+							compare_double);
    		Dx_med = find_percentile(dxclip, num_within_clip, (double) 0.50);
    		qsort((char *) dyclip, num_within_clip, sizeof(double), 
-							(PFI) compare_double);
+							compare_double);
 		   Dy_med = find_percentile(dyclip, num_within_clip, (double) 0.50);
 
 			shFree(dxclip);
@@ -7036,7 +7048,7 @@ sort_triangle_by_yt
    int num                    /* I: number of triangles in the array */
    )
 {
-   qsort((char *) array, num, sizeof(s_triangle), (PFI) compare_triangle_by_yt);
+   qsort((char *) array, num, sizeof(s_triangle), compare_triangle_by_yt);
 }
 
 
@@ -7061,10 +7073,13 @@ sort_triangle_by_yt
 static int
 compare_triangle_by_yt
    (
-   s_triangle *triangle1,     /* I: compare "yt" field of THIS triangle ... */
-   s_triangle *triangle2      /* I:  ... with THIS triangle  */
+   const void *ptriangle1,     /* I: compare "yt" field of THIS triangle ... */
+   const void *ptriangle2      /* I:  ... with THIS triangle  */
    )
 {
+   const s_triangle *triangle1 = ptriangle1;
+   const s_triangle *triangle2 = ptriangle2;
+
    shAssert((triangle1 != NULL) && (triangle2 != NULL));
 
    if (triangle1->yt < triangle2->yt) {
@@ -7103,7 +7118,7 @@ sort_triangle_by_D
    int num                    /* I: number of triangles in the array */
    )
 {
-   qsort((char *) array, num, sizeof(s_triangle), (PFI) compare_triangle_by_D);
+   qsort((char *) array, num, sizeof(s_triangle), compare_triangle_by_D);
 }
 
 
@@ -7128,10 +7143,13 @@ sort_triangle_by_D
 static int
 compare_triangle_by_D
    (
-   s_triangle *triangle1,     /* I: compare "D" field of THIS triangle ... */
-   s_triangle *triangle2      /* I:  ... with THIS triangle  */
+   const void *ptriangle1,     /* I: compare "D" field of THIS triangle ... */
+   const void *ptriangle2      /* I:  ... with THIS triangle  */
    )
 {
+   const s_triangle *triangle1 = ptriangle1;
+   const s_triangle *triangle2 = ptriangle2;
+
    shAssert((triangle1 != NULL) && (triangle2 != NULL));
 
    if (triangle1->D < triangle2->D) {
@@ -8041,7 +8059,7 @@ sort_star_coord_by_x
    int num                    /* I: number of stars in the array */
    )
 {
-   qsort((char *) array, num, sizeof(s_star_coord), (PFI) compare_star_coord_by_x);
+   qsort((char *) array, num, sizeof(s_star_coord), compare_star_coord_by_x);
 }
 
 /************************************************************************
@@ -8064,10 +8082,13 @@ sort_star_coord_by_x
 static int
 compare_star_coord_by_x
    (
-   s_star_coord *star1,         /* I: compare "x" field of THIS star ... */
-   s_star_coord *star2          /* I:  ... with THIS star  */
+   const void *pstar1,         /* I: compare "x" field of THIS star ... */
+   const void *pstar2          /* I:  ... with THIS star  */
    )
 {
+   const s_star_coord *star1 = pstar1;
+   const s_star_coord *star2 = pstar2;
+
    shAssert((star1 != NULL) && (star2 != NULL));
 
    if (star1->x > star2->x) {
